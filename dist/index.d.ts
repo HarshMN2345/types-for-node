@@ -31,7 +31,7 @@ export interface RuntimeRequest {
     /** URL path (without query string). */
     readonly path: string;
     /** Native Fetch API Request, built on first access. Throws on Node.js < 18 and for methods the Request class rejects. */
-    readonly raw: Request;
+    readonly raw: NativeRequest;
 }
 /**
  * The response output returned from response builder methods.
@@ -45,11 +45,23 @@ export interface RuntimeOutput {
     headers: Record<string, string>;
 }
 /**
+ * The global Fetch API Request when the consumer's types declare one (DOM lib or @types/node 18+), otherwise unknown.
+ */
+export type NativeRequest = typeof globalThis extends {
+    Request: {
+        prototype: infer R;
+    };
+} ? R : unknown;
+/**
+ * Chunks accepted by sendStream.
+ */
+export type RuntimeStreamSource = Iterable<any> | AsyncIterable<any> | string | Uint8Array;
+/**
  * The streamed response output returned from sendStream.
  */
 export interface RuntimeStreamOutput {
     /** Chunks written to the response as they arrive. */
-    stream: Iterable<any> | AsyncIterable<any>;
+    stream: RuntimeStreamSource;
     /** HTTP status code. */
     statusCode: number;
     /** Response headers. */
@@ -72,7 +84,7 @@ export interface RuntimeResponse {
     /** Send a redirect response (default 301). */
     redirect(url: string, statusCode?: number, headers?: Record<string, string>): RuntimeOutput;
     /** Stream a response from an iterable or async iterable of chunks. */
-    sendStream(source: Iterable<any> | AsyncIterable<any>, statusCode?: number, headers?: Record<string, string>): RuntimeStreamOutput;
+    sendStream(source: RuntimeStreamSource, statusCode?: number, headers?: Record<string, string>): RuntimeStreamOutput;
 }
 /**
  * The execution context passed to the user function.
