@@ -1,6 +1,6 @@
 {
   "name": "@open-runtimes/types",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Types for Node.js, Bun, and Deno Open Runtimes",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
