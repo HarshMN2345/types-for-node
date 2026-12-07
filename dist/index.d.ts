@@ -30,6 +30,8 @@ export interface RuntimeRequest {
     readonly url: string;
     /** URL path (without query string). */
     readonly path: string;
+    /** Native Fetch API Request, built on first access. Throws on Node.js < 18 and for methods the Request class rejects. */
+    readonly raw: Request;
 }
 /**
  * The response output returned from response builder methods.
@@ -37,6 +39,17 @@ export interface RuntimeRequest {
 export interface RuntimeOutput {
     /** Response body. */
     body: string | ArrayBuffer;
+    /** HTTP status code. */
+    statusCode: number;
+    /** Response headers. */
+    headers: Record<string, string>;
+}
+/**
+ * The streamed response output returned from sendStream.
+ */
+export interface RuntimeStreamOutput {
+    /** Chunks written to the response as they arrive. */
+    stream: Iterable<any> | AsyncIterable<any>;
     /** HTTP status code. */
     statusCode: number;
     /** Response headers. */
@@ -58,6 +71,8 @@ export interface RuntimeResponse {
     empty(): RuntimeOutput;
     /** Send a redirect response (default 301). */
     redirect(url: string, statusCode?: number, headers?: Record<string, string>): RuntimeOutput;
+    /** Stream a response from an iterable or async iterable of chunks. */
+    sendStream(source: Iterable<any> | AsyncIterable<any>, statusCode?: number, headers?: Record<string, string>): RuntimeStreamOutput;
 }
 /**
  * The execution context passed to the user function.
