@@ -70,7 +70,7 @@ export interface RuntimeOutput {
  */
 export interface RuntimeStreamOutput {
     /** Chunks written to the response as they arrive. */
-    stream: Iterable<any> | AsyncIterable<any>;
+    stream: string | Uint8Array | Iterable<any> | AsyncIterable<any>;
     /** HTTP status code. */
     statusCode: number;
     /** Response headers. */
@@ -92,8 +92,8 @@ export interface RuntimeResponse {
     empty(): RuntimeOutput;
     /** Send a redirect response (default 301). */
     redirect(url: string, statusCode?: number, headers?: Record<string, string>): RuntimeOutput;
-    /** Stream a response from an iterable or async iterable of chunks. */
-    sendStream(source: Iterable<any> | AsyncIterable<any>, statusCode?: number, headers?: Record<string, string>): RuntimeStreamOutput;
+    /** Stream a response from a string, bytes, or an iterable or async iterable of chunks. */
+    sendStream(source: string | Uint8Array | Iterable<any> | AsyncIterable<any>, statusCode?: number, headers?: Record<string, string>): RuntimeStreamOutput;
 }
 /**
  * The execution context passed to the user function.
