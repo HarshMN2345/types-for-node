@@ -1,4 +1,27 @@
 /**
+ * Headers of the native Fetch API Request.
+ */
+export interface RuntimeRawHeaders {
+  get(name: string): string | null;
+  has(name: string): boolean;
+  forEach(callback: (value: string, key: string) => void): void;
+}
+
+/**
+ * The subset of the native Fetch API Request exposed as `req.raw`.
+ */
+export interface RuntimeRawRequest {
+  readonly method: string;
+  readonly url: string;
+  readonly headers: RuntimeRawHeaders;
+  readonly body: unknown;
+  readonly bodyUsed: boolean;
+  text(): Promise<string>;
+  json(): Promise<any>;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+/**
  * The HTTP request object passed to the user function.
  */
 export interface RuntimeRequest {
@@ -31,7 +54,7 @@ export interface RuntimeRequest {
   /** URL path (without query string). */
   readonly path: string;
   /** Native Fetch API Request, built on first access. Throws on Node.js < 18 and for methods the Request class rejects. */
-  readonly raw: Request;
+  readonly raw: RuntimeRawRequest;
 }
 
 /**
